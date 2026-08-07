@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ani's Birthday Countdown 🖤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Metal+Mania&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #05030a;
+    --abyss: #0d0716;
+    --blood: #8a0f2b;
+    --blood-bright: #d81049;
+    --violet: #6a1b9a;
+    --violet-bright: #9d4edd;
+    --mist: #b39ddb;
+    --bone: #e8e1f5;
+    --glass: rgba(30, 12, 40, 0.35);
+    --glass-border: rgba(157, 78, 221, 0.35);
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html,body{
+    height:100%;
+    width:100%;
+    overflow-x:hidden;
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* ---------- ANIMATED BACKGROUND ---------- */
+  #bg-canvas{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+  }
+
+  .bg-gradient{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(138,15,43,0.35), transparent 55%),
+      radial-gradient(ellipse at 80% 30%, rgba(106,27,154,0.35), transparent 55%),
+      radial-gradient(ellipse at 50% 90%, rgba(157,78,221,0.25), transparent 60%),
+      linear-gradient(180deg, #05030a 0%, #0d0716 45%, #150a24 100%);
+    animation: pulseGlow 10s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulseGlow{
+    0%{ filter: brightness(0.9) saturate(1); }
+    100%{ filter: brightness(1.15) saturate(1.3); }
+  }
+
+  .vignette{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.75) 100%);
+  }
+
+  .moon{
+    position:fixed;
+    top: 6%;
+    right: 8%;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f3ecff, #cbb8f0 60%, #7b5aa6 100%);
+    box-shadow: 0 0 60px 20px rgba(157,78,221,0.55), 0 0 120px 60px rgba(138,15,43,0.25);
+    z-index:1;
+    animation: floatMoon 8s ease-in-out infinite;
+  }
+  @keyframes floatMoon{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-14px); }
+  }
+
+  /* ---------- MAIN CONTENT ---------- */
+  .container{
+    position: relative;
+    z-index: 3;
+    min-height: 100vh;
+    width: 100%;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    padding: 30px 16px;
+    text-align:center;
+  }
+
+  .bat{
+    position:absolute;
+    font-size: 22px;
+    filter: drop-shadow(0 0 6px rgba(157,78,221,0.8));
+    opacity:0.85;
+    animation: flutter linear infinite;
+    z-index:2;
+  }
+  @keyframes flutter{
+    from{ transform: translate(-10vw, 0) rotate(0deg); }
+    to{ transform: translate(110vw, -10vh) rotate(10deg); }
+  }
+
+  .message{
+    font-family: 'Metal Mania', cursive;
+    font-size: clamp(1.8rem, 6vw, 3.4rem);
+    letter-spacing: 2px;
+    color: var(--bone);
+    text-shadow:
+      0 0 12px var(--blood-bright),
+      0 0 30px var(--violet-bright);
+    margin-bottom: 10px;
+    animation: flicker 4s infinite;
+  }
+
+  @keyframes flicker{
+    0%,19%,21%,23%,25%,54%,56%,100%{ opacity:1; }
+    20%,22%,24%,55%{ opacity:0.7; }
+  }
+
+  .submessage{
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.6vw, 1.4rem);
+    color: var(--mist);
+    margin-bottom: 34px;
+    letter-spacing: 1px;
+  }
+
+  /* ---------- GLASS CARD ---------- */
+  .glass-card{
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      0 8px 40px rgba(0,0,0,0.55),
+      inset 0 0 40px rgba(157,78,221,0.08),
+      0 0 60px rgba(138,15,43,0.15);
+    padding: 34px clamp(16px, 5vw, 50px);
+    width: min(94vw, 780px);
+  }
+
+  .date-target{
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(0.75rem, 1.8vw, 1rem);
+    color: var(--violet-bright);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+    opacity: 0.85;
+  }
+
+  .timer{
+    display:flex;
+    justify-content:center;
+    gap: clamp(8px, 2.4vw, 26px);
+    flex-wrap: wrap;
+  }
+
+  .unit{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-width: 64px;
+  }
+
+  .num{
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 8vw, 4rem);
+    line-height:1;
+    color: var(--bone);
+    background: linear-gradient(180deg, var(--bone), var(--mist));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 25px rgba(216,16,73,0.5);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label{
+    margin-top: 6px;
+    font-size: clamp(0.65rem, 1.8vw, 0.9rem);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--mist);
+    opacity: 0.8;
+  }
+
+  .colon{
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.6rem, 6vw, 3rem);
+    color: var(--blood-bright);
+    align-self: center;
+    padding-bottom: 20px;
+    opacity: 0.7;
+  }
+
+  .footer-note{
+    margin-top: 26px;
+    font-size: clamp(0.85rem, 2vw, 1.05rem);
+    color: var(--mist);
+    opacity: 0.75;
+    font-style: italic;
+  }
+
+  .sound-toggle{
+    margin-top: 22px;
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--mist);
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    cursor:pointer;
+    transition: all 0.3s ease;
+  }
+  .sound-toggle:hover{
+    background: rgba(157,78,221,0.2);
+    box-shadow: 0 0 18px rgba(157,78,221,0.4);
+  }
+
+  /* ---------- END STATE ---------- */
+  .end-title{
+    font-family: 'Metal Mania', cursive;
+    font-size: clamp(2.2rem, 8vw, 4.5rem);
+    color: var(--bone);
+    text-shadow: 0 0 20px var(--blood-bright), 0 0 50px var(--violet-bright);
+    animation: flicker 3s infinite;
+  }
+
+  #confetti-canvas{
+    position:fixed;
+    inset:0;
+    z-index: 5;
+    pointer-events:none;
+    display:none;
+  }
+
+  .hidden{ display:none !important; }
+
+  @media (max-width: 420px){
+    .timer{ gap: 8px; }
+    .unit{ min-width: 56px; }
+    .colon{ padding-bottom: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-gradient"></div>
+<div class="vignette"></div>
+<div class="moon"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="container">
+
+  <div class="message">🖤 Ani's Birthday Approaches 🖤</div>
+  <div class="submessage">Counting every heartbeat until we celebrate you.</div>
+
+  <div class="glass-card" id="countdown-card">
+    <div class="date-target">Target: September 16, 2026</div>
+
+    <div class="timer" id="timer">
+      <div class="unit"><div class="num" id="days">00</div><div class="label">Days</div></div>
+      <div class="colon">:</div>
+      <div class="unit"><div class="num" id="hours">00</div><div class="label">Hrs</div></div>
+      <div class="colon">:</div>
+      <div class="unit"><div class="num" id="minutes">00</div><div class="label">Min</div></div>
+      <div class="colon">:</div>
+      <div class="unit"><div class="num" id="seconds">00</div><div class="label">Sec</div></div>
+    </div>
+
+    <div class="footer-note" id="footer-note">Every second brings us closer to your day, Ani.</div>
+  </div>
+
+  <div class="glass-card hidden" id="end-card" style="margin-top:26px;">
+    <div class="end-title">🎂 Happy Birthday, ANI! 🎂</div>
+    <div class="submessage" style="margin-top:14px;">Today is your day — hope it's as magical as you are.</div>
+  </div>
+
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const TARGET_DATE = new Date("2026-09-16T00:00:00");
+let soundEnabled = false;
+let audioCtx = null;
+let hasCelebrated = false;
+
+/* ================= BACKGROUND PARTICLES (embers / fireflies) ================= */
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+let particles = [];
+
+function resizeBgCanvas(){
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+}
+resizeBgCanvas();
+window.addEventListener('resize', resizeBgCanvas);
+
+function makeParticle(){
+  return {
+    x: Math.random() * bgCanvas.width,
+    y: Math.random() * bgCanvas.height,
+    r: Math.random() * 2 + 0.6,
+    speedY: Math.random() * 0.4 + 0.1,
+    drift: Math.random() * 0.6 - 0.3,
+    alpha: Math.random() * 0.6 + 0.2,
+    hue: Math.random() > 0.5 ? '157,78,221' : '216,16,73'
+  };
+}
+
+const PARTICLE_COUNT = window.innerWidth < 600 ? 40 : 80;
+for(let i=0;i<PARTICLE_COUNT;i++){ particles.push(makeParticle()); }
+
+function animateBg(){
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+  particles.forEach(p=>{
+    p.y -= p.speedY;
+    p.x += p.drift;
+    if(p.y < -10){ p.y = bgCanvas.height + 10; p.x = Math.random()*bgCanvas.width; }
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    bgCtx.fillStyle = `rgba(${p.hue},${p.alpha})`;
+    bgCtx.shadowBlur = 8;
+    bgCtx.shadowColor = `rgba(${p.hue},0.8)`;
+    bgCtx.fill();
+  });
+  requestAnimationFrame(animateBg);
+}
+animateBg();
+
+/* ================= FLYING BATS ================= */
+function spawnBat(){
+  const bat = document.createElement('div');
+  bat.className = 'bat';
+  bat.textContent = '🦇';
+  bat.style.top = (Math.random()*70 + 5) + 'vh';
+  bat.style.animationDuration = (Math.random()*10 + 10) + 's';
+  bat.style.fontSize = (Math.random()*14 + 16) + 'px';
+  document.body.appendChild(bat);
+  setTimeout(()=> bat.remove(), 21000);
+}
+setInterval(spawnBat, 4500);
+spawnBat();
+
+/* ================= COUNTDOWN ================= */
+const daysEl = document.getElementById('days');
+const hoursEl = document.getElementById('hours');
+const minutesEl = document.getElementById('minutes');
+const secondsEl = document.getElementById('seconds');
+const footerNote = document.getElementById('footer-note');
+const countdownCard = document.getElementById('countdown-card');
+const endCard = document.getElementById('end-card');
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function updateCountdown(){
+  const now = new Date();
+  const diff = TARGET_DATE - now;
+
+  if(diff <= 0){
+    if(!hasCelebrated){
+      hasCelebrated = true;
+      triggerCelebration();
+    }
+    return;
+  }
+
+  const days = Math.floor(diff / (1000*60*60*24));
+  const hours = Math.floor((diff / (1000*60*60)) % 24);
+  const minutes = Math.floor((diff / (1000*60)) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+
+  daysEl.textContent = pad(days);
+  hoursEl.textContent = pad(hours);
+  minutesEl.textContent = pad(minutes);
+  secondsEl.textContent = pad(seconds);
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* ================= SOUND (Web Audio synthesized chime, no external files) =================
+   Browsers block audio until the user interacts with the page at least once.
+   Since there's no visible sound button, we silently unlock audio on the
+   very first click/keydown/touch anywhere on the page. */
+soundEnabled = true;
+function unlockAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+  document.removeEventListener('click', unlockAudio);
+  document.removeEventListener('keydown', unlockAudio);
+  document.removeEventListener('touchstart', unlockAudio);
+}
+document.addEventListener('click', unlockAudio);
+document.addEventListener('keydown', unlockAudio);
+document.addEventListener('touchstart', unlockAudio);
+
+function playCelebrationSound(){
+  if(!soundEnabled || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6 - triumphant little arpeggio
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const start = now + i * 0.18;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(0.25, start + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.9);
+    osc.start(start);
+    osc.stop(start + 1);
+  });
+}
+
+/* ================= CONFETTI / FIREWORKS ================= */
+const confettiCanvas = document.getElementById('confetti-canvas');
+const cCtx = confettiCanvas.getContext('2d');
+let confettiParticles = [];
+
+function resizeConfettiCanvas(){
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+resizeConfettiCanvas();
+window.addEventListener('resize', resizeConfettiCanvas);
+
+const gothColors = ['#8a0f2b','#d81049','#6a1b9a','#9d4edd','#e8e1f5','#3d0c1f'];
+
+function createConfettiBurst(x, y, count=60){
+  for(let i=0;i<count;i++){
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 6 + 2;
+    confettiParticles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 2,
+      size: Math.random() * 6 + 3,
+      color: gothColors[Math.floor(Math.random()*gothColors.length)],
+      rotation: Math.random()*360,
+      rotSpeed: Math.random()*10 - 5,
+      gravity: 0.12,
+      life: 100 + Math.random()*60,
+      shape: Math.random() > 0.5 ? 'rect' : 'circle'
+    });
+  }
+}
+
+function animateConfetti(){
+  cCtx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+  confettiParticles.forEach((p, idx)=>{
+    p.vy += p.gravity;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rotation += p.rotSpeed;
+    p.life -= 1;
+
+    cCtx.save();
+    cCtx.translate(p.x, p.y);
+    cCtx.rotate(p.rotation * Math.PI/180);
+    cCtx.globalAlpha = Math.max(p.life/140, 0);
+    cCtx.fillStyle = p.color;
+    cCtx.shadowColor = p.color;
+    cCtx.shadowBlur = 6;
+    if(p.shape === 'rect'){
+      cCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+    } else {
+      cCtx.beginPath();
+      cCtx.arc(0,0,p.size/2,0,Math.PI*2);
+      cCtx.fill();
+    }
+    cCtx.restore();
+
+    if(p.life <= 0 || p.y > confettiCanvas.height + 40){
+      confettiParticles.splice(idx,1);
+    }
+  });
+  requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+function launchFireworks(){
+  confettiCanvas.style.display = 'block';
+  let bursts = 0;
+  const interval = setInterval(()=>{
+    const x = Math.random() * confettiCanvas.width;
+    const y = Math.random() * confettiCanvas.height * 0.5 + 40;
+    createConfettiBurst(x, y, 70);
+    bursts++;
+    if(bursts >= 10){ clearInterval(interval); }
+  }, 400);
+
+  // gentle continuous fall from top for a while
+  const fallInterval = setInterval(()=>{
+    createConfettiBurst(Math.random()*confettiCanvas.width, -10, 8);
+  }, 300);
+  setTimeout(()=> clearInterval(fallInterval), 15000);
+}
+
+/* ================= CELEBRATION TRIGGER ================= */
+function triggerCelebration(){
+  countdownCard.classList.add('hidden');
+  endCard.classList.remove('hidden');
+  launchFireworks();
+  playCelebrationSound();
+}
+
+/* If loaded after the date has already passed, show end state immediately */
+if(TARGET_DATE - new Date() <= 0){
+  countdownCard.classList.add('hidden');
+  endCard.classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
